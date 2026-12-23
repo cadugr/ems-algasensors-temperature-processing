@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 
 @RestController
 @RequestMapping("/api/sensors/{sensorId}/temperatures/data")
@@ -29,11 +30,15 @@ public class TemperatureProcessingController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 
+        if (!Double.isFinite(temperature)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
         TemperatureLogOutput logOutput = TemperatureLogOutput.builder()
                 .id(IdGenerator.generateTimeBasedUUID())
                 .sensorId(sensorId)
                 .value(temperature)
-                .registeredAt(OffsetDateTime.now())
+                .registeredAt(OffsetDateTime.now(ZoneId.systemDefault()))
                 .build();
 
         log.info(logOutput.toString());

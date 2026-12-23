@@ -1,11 +1,10 @@
 package com.cadugr.algasensors.temperature.processing;
 
-import com.fasterxml.uuid.Generators;
-import com.fasterxml.uuid.impl.TimeBasedEpochRandomGenerator;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -16,7 +15,7 @@ public class UUIDv7Test {
         UUID uuid = IdGenerator.generateTimeBasedUUID();
 
         OffsetDateTime uuidDateTime = UUIDv7Utils.extractOffsetDateTime(uuid).truncatedTo(ChronoUnit.MINUTES);
-        OffsetDateTime currentDateTime = OffsetDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        OffsetDateTime currentDateTime = OffsetDateTime.now(ZoneId.systemDefault()).truncatedTo(ChronoUnit.MINUTES);
 
         Assertions.assertThat(uuidDateTime).isEqualTo(currentDateTime);
 
