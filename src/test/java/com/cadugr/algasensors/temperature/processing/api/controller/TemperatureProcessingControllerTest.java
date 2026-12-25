@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessagePostProcessor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -40,13 +42,18 @@ class TemperatureProcessingControllerTest {
                 .andExpect(status().isOk());
 
         ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
-        verify(rabbitTemplate).convertAndSend(eq(EXCHANGE), eq(""), payload.capture());
+        ArgumentCaptor<MessagePostProcessor> postProcessor = ArgumentCaptor.forClass(MessagePostProcessor.class);
+        verify(rabbitTemplate).convertAndSend(eq(EXCHANGE), eq(""), payload.capture(), postProcessor.capture());
         assertThat(payload.getValue()).isInstanceOfSatisfying(TemperatureLogOutput.class, log -> {
             assertThat(log.getId()).isNotNull();
             assertThat(log.getSensorId()).isEqualTo(TSID.from(SENSOR_ID));
             assertThat(log.getValue()).isEqualTo(Double.parseDouble(input));
             assertThat(log.getRegisteredAt()).isNotNull();
         });
+
+        Message message = postProcessor.getValue().postProcessMessage(new Message(new byte[0]));
+        String sensorIdHeader = message.getMessageProperties().getHeader("sensorId");
+        assertThat(sensorIdHeader).isEqualTo(SENSOR_ID);
     }
 
     @ParameterizedTest
